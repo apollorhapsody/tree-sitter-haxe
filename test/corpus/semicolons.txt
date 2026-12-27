@@ -84,15 +84,16 @@ Omitted semicolon var declaration binary expression
 var a = 10 + {}
 
 ---
+
+
 (module
   (variable_declaration
     (identifier)
     (operator)
-    (integer)
-    (operator)
-    (object)
-  )
-)
+    (binary_expression
+      (integer)
+      (operator)
+      (object))))
 
 ===================
 Omitted semicolon line after block

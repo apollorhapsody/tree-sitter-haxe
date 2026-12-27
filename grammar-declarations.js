@@ -1,21 +1,19 @@
 const { commaSep, commaSep1 } = require('./utils');
 
+const type_params = ($) => optional(alias($._type_param_declarations, $.type_params));
+
 module.exports = {
-  // Declarations
   declaration: ($) =>
     choice(
       $.interface_declaration,
       $.class_declaration,
       $.enum_abstract_declaration,
+      $.abstract_declaration,
       $.enum_declaration,
       $.typedef_declaration,
       $.function_declaration,
       $.variable_declaration,
     ),
-  _access_identifier: ($) => choice('default', 'null', 'get', 'set', 'dynamic', 'never'),
-  access_identifiers: ($) =>
-    seq('(', $._access_identifier, optional(seq(',', $._access_identifier)), ')'),
-  type_params: ($) => prec.right(1, seq('<', commaSep1($.type), '>')),
 
   _modifier: ($) =>
     choice(
@@ -29,167 +27,189 @@ module.exports = {
       'overload',
       'override',
       'final',
+      'dynamic',
+      alias($._preprocessor_modifiers, $.preprocessor_statement),
     ),
+
+  _prefix: ($) => repeat1(choice($.metadata, $._modifier)),
 
   class_declaration: ($) =>
     seq(
-      repeat($.metadata),
-      repeat($._modifier),
+      optional($._prefix),
       'class',
-      field('name', $._lhs_expression),
-      optional($.type_params),
-      optional(
-        seq('extends', field('super_class_name', $._type_path), optional($.type_params)),
+      field('name', choice($.identifier, $.macro_identifier)),
+      type_params($),
+      repeat(choice($._class_relation, alias($._preprocessor_relations, $.preprocessor_statement))),
+      field('body', alias($._member_block, $.block)),
+    ),
+
+  // `macro class Foo { ... }`, which takes no modifiers.
+    _macro_class: ($) =>
+      seq(
+        'class',
+        optional(field('name', choice($.identifier, $.macro_identifier))),
+        type_params($),
+        repeat($._class_relation),
+        field('body', alias($._member_block, $.block)),
       ),
-      optional(
-        repeat(
-          seq('implements', field('interface_name', $._type_path), optional($.type_params)),
-        ),
-      ),
-      field('body', $.block),
+
+    _class_relation: ($) =>
+    choice(
+      seq('extends', field('super_class_name', $._type_path), optional($.type_params)),
+      seq('implements', field('interface_name', $._type_path), optional($.type_params)),
     ),
 
   interface_declaration: ($) =>
     seq(
-      repeat($._modifier),
+      optional($._prefix),
       'interface',
-      field('name', $._lhs_expression),
-      optional($.type_params),
-      optional(
-        repeat(seq('extends', field('interface_name', $._type_path), optional($.type_params))),
-      ),
-      field('body', $.block),
+      field('name', $.identifier),
+      type_params($),
+      repeat(seq('extends', field('interface_name', $._type_path), optional($.type_params))),
+      field('body', alias($._member_block, $.block)),
     ),
 
-  // Haxe's "class-like" anonymous structure syntax
-  // (`typedef Point = { var x:Int; function bar():Void; }`) needs a body
-  // that can hold var/function member declarations, so this used to just
-  // reuse $.block directly. That collided with $.structure_type's own
-  // comma-separated-pairs syntax (`typedef X = { x:Int, y:Int }`) for a
-  // single-field, no-trailing-comma struct (`typedef X = { f:T }`): a bare
-  // 'identifier : expression' is ALSO a valid one-statement $.block (via
-  // $.pair's low-precedence bare-literal alternative, see its comment in
-  // grammar-literals.js), so $.block and $.structure_type both matched
-  // that exact token sequence. This is the same class of GLR table-
-  // construction merge as the documented block-vs-object empty-body
-  // ambiguity above ($.block's own comment) -- tree-sitter's conflict
-  // analysis calls [$.typedef_declaration, $.structure_type] an
-  // "unnecessary conflict" (no static ambiguity to resolve) yet the
-  // single-item-no-comma case still hard-errors at runtime, and neither
-  // declaring the conflict explicitly, nor bumping either rule's static
-  // OR dynamic precedence, changes that -- it is not a real tie to break,
-  // the same not-fixable-via-prec class as the earlier case. Two or more
-  // fields, or a trailing comma, dodge it because a ',' forces an early
-  // commit into the comma-list production, ruling out the single-bare-
-  // statement reading before the ambiguous state is ever reached.
-  //
-  // The actual fix: this body never legitimately needs $.block's full
-  // generality (arbitrary statements) -- real Haxe only ever puts
-  // var/function member declarations in it, both of which start with a
-  // keyword ('var'/'final'/'function', or metadata's '@'), never a bare
-  // identifier, so a dedicated body rule restricted to those two
-  // declaration kinds can never overlap with $.structure_type's bare
-  // 'identifier : type' shape in the first place. Aliased to $.block so
-  // existing consumers/tests see the same node type as before.
-  _structure_class_body: ($) =>
-    seq('{', repeat(choice($.variable_declaration, $.function_declaration)), $._closing_brace),
+  _member_block: ($) => seq('{', repeat($._member), $._closing_brace),
+  _member: ($) =>
+    choice(
+      $.function_declaration,
+      $.variable_declaration,
+      alias($._preprocessor_members, $.preprocessor_statement),
+    ),
 
   typedef_declaration: ($) =>
     seq(
-      repeat($.metadata),
-      repeat($._modifier),
+      optional($._prefix),
       'typedef',
-      field('name', $._lhs_expression),
-      optional($.type_params),
-      seq(
-        '=',
-        choice(
-          $.structure_type,
-          alias($._structure_class_body, $.block),
-          $._lhs_expression,
-          $.type,
-        ),
+      field('name', $.identifier),
+      type_params($),
+      '=',
+      // Written directly, a structure is not wrapped in a `type` node.
+      choice(
+        prec.dynamic(2, alias($._structure_class_body, $.block)),
+        prec.dynamic(1, $.structure_type),
+        $.type,
       ),
-      $._lookback_semicolon,
+      optional($._semicolon),
     ),
 
-  // enum Foo { VAL1; VAL2; }
+  // `typedef Point = { var x:Int; function bar():Void; }`
+  _structure_class_body: ($) =>
+    seq(
+      '{',
+      repeat(seq($._structure_extension, choice(',', ';'))),
+      repeat1($._member),
+      $._closing_brace,
+    ),
+
+  // enum Foo { VAL1; VAL2(x:Int); }
   enum_declaration: ($) =>
     seq(
-      repeat($.metadata),
-      repeat($._modifier),
+      optional($._prefix),
       'enum',
-      field('name', $._lhs_expression),
-      optional($.type_params),
-      field('body', $.block),
+      field('name', $.identifier),
+      type_params($),
+      field('body', alias($._enum_block, $.block)),
     ),
+  _enum_block: ($) =>
+    seq(
+      '{',
+      repeat(choice($.enum_constructor, alias($._preprocessor_enum, $.preprocessor_statement))),
+      $._closing_brace,
+    ),
+  enum_constructor: ($) =>
+    seq(
+      repeat($.metadata),
+      field('name', $.identifier),
+      type_params($),
+      optional($._function_arg_list),
+      optional(seq(':', field('return_type', $.type))),
+      $._semicolon,
+    ),
+
+  _abstract_relation: ($) =>
+    choice(seq('from', field('from_type', $.type)), seq('to', field('to_type', $.type))),
 
   // enum abstract Foo(Int) from String to Int { var VAL = 0; }
   enum_abstract_declaration: ($) =>
     seq(
-      repeat($.metadata),
-      repeat($._modifier),
+      optional($._prefix),
       'enum',
       'abstract',
-      field('name', $._lhs_expression),
-      optional($.type_params),
-      '(',
-      field('underlying_type', $.type),
-      ')',
-      repeat(seq('from', field('from_type', $.type))),
-      repeat(seq('to', field('to_type', $.type))),
-      field('body', $.block),
+      field('name', $.identifier),
+      type_params($),
+      optional(seq('(', field('underlying_type', $.type), ')')),
+      repeat($._abstract_relation),
+      field('body', alias($._member_block, $.block)),
     ),
 
-  // prec(1, ...): a named function with a block, at statement position, is
-  // ambiguous between this rule and $.function_expression wrapped in an
-  // expression-statement (both are followed by the same
-  // $._lookback_semicolon there) -- but a bare named `function foo() {}`
-  // statement is always a declaration in Haxe, never a dangling expression
-  // statement, so this rule should win that tie outright.
+  abstract_declaration: ($) =>
+    seq(
+      optional($._prefix),
+      'abstract',
+      field('name', $.identifier),
+      type_params($),
+      optional(seq('(', field('underlying_type', $.type), ')')),
+      repeat($._abstract_relation),
+      field('body', alias($._member_block, $.block)),
+    ),
+
+  // Preferred over a named $.function_expression at the start of a statement.
   function_declaration: ($) =>
     prec(
       1,
       seq(
-        repeat($.metadata),
-        repeat($._modifier),
+        optional($._prefix),
         'function',
-        field('name', choice($._lhs_expression, 'new')),
-        optional($.type_params),
+        field('name', choice($.identifier, $.macro_identifier, 'new')),
+        type_params($),
         $._function_arg_list,
         optional(seq(':', field('return_type', $.type))),
-        optional(field('body', $.block)),
-        $._lookback_semicolon,
+        optional(
+          field(
+            'body',
+            choice(alias($._empty_block, $.block), $._expression),
+          ),
+        ),
+        $._semicolon,
       ),
     ),
 
-  _function_arg_list: ($) => prec(1, seq('(', commaSep($.function_arg), ')')),
-  // Haxe allows the nullable-parameter '?' marker either before the name
-  // (`?x:Int`, the classic/most common form) or after it (`x?:Int`) -- only
-  // the postfix form was supported here. Pre-existing gap, unrelated to the
-  // ternary/type_params fixes above; found by testing against real code in
-  // this depot, where the prefix form is common (176 files).
+  _function_arg_list: ($) =>
+    seq('(', commaSep(choice($.function_arg, alias($._preprocessor_args, $.preprocessor_list))), ')'),
   function_arg: ($) =>
+    seq(
+      repeat($.metadata),
+      optional(choice('?', '...')),
+      field('name', choice($.identifier, $.macro_identifier)),
+      optional('?'),
+      optional(seq(':', field('type', $.type))),
+      optional(seq('=', field('default', $._expression))),
+    ),
+
+  access_identifiers: ($) => seq('(', $._access_identifier, ',', $._access_identifier, ')'),
+  _access_identifier: ($) =>
+    choice('default', 'null', 'get', 'set', 'dynamic', 'never', $.identifier),
+
+  variable_declaration: ($) =>
+    prec(
+      1,
+      seq(
+        optional($._prefix),
+        choice('var', 'final'),
+        commaSep1($._variable),
+        $._semicolon,
+      ),
+    ),
+  _variable: ($) =>
     prec(
       1,
       seq(
         optional('?'),
-        field('name', $._lhs_expression),
-        optional('?'),
-        optional(seq(':', alias(choice($._lhs_expression, $.type, $.structure_type), $.type))),
-        optional(seq($._assignmentOperator, $._literal)),
+        field('name', choice($.identifier, $.macro_identifier)),
+        optional($.access_identifiers),
+        optional(seq(':', field('type', $.type))),
+        optional(seq(alias('=', $.operator), $._expression)),
       ),
-    ),
-
-  variable_declaration: ($) =>
-    seq(
-      repeat($.metadata),
-      repeat($._modifier),
-      choice('var', 'final'),
-      field('name', $._lhs_expression),
-      optional($.access_identifiers),
-      optional(seq(':', optional(repeat('(')), field('type', $.type), optional(repeat(')')))),
-      optional(seq(($._assignmentOperator, $.operator), $.expression)),
-      $._lookback_semicolon,
     ),
 };

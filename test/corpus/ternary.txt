@@ -26,19 +26,18 @@ var x = a > b ? c : d;
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
     (operator)
     (ternary_expression
+      (binary_expression
+        (identifier)
+        (operator)
+        (identifier))
       (identifier)
-      (operator)
-      (identifier)
-      (identifier)
-      (identifier)
-    )
-  )
-)
+      (identifier))))
 
 ===================
 ternary with comparison condition, less than
@@ -48,19 +47,18 @@ var x = a < b ? c : d;
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
     (operator)
     (ternary_expression
+      (binary_expression
+        (identifier)
+        (operator)
+        (identifier))
       (identifier)
-      (operator)
-      (identifier)
-      (identifier)
-      (identifier)
-    )
-  )
-)
+      (identifier))))
 
 ===================
 ternary with comparison condition in parens does not split the comparison off
@@ -70,19 +68,18 @@ var x = (width < height ? width : height);
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
     (operator)
     (ternary_expression
+      (binary_expression
+        (identifier)
+        (operator)
+        (identifier))
       (identifier)
-      (operator)
-      (identifier)
-      (identifier)
-      (identifier)
-    )
-  )
-)
+      (identifier))))
 
 ===================
 nested ternary is right-associative
@@ -135,14 +132,22 @@ var x = (a >= 0) && (a < 10) ? b : c;
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
     (operator)
     (ternary_expression
-      (identifier) (operator) (integer) (operator) (identifier) (operator) (integer)
+      (binary_expression
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer))
+        (operator)
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer)))
       (identifier)
-      (identifier)
-    )
-  )
-)
+      (identifier))))
+

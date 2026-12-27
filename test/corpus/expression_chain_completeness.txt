@@ -10,6 +10,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     (identifier)
@@ -17,9 +18,10 @@ class F {
       (function_declaration
         (identifier)
         (block
-          (identifier)
-          (operator)
-          (identifier))))))
+          (binary_expression
+            (identifier)
+            (operator)
+            (identifier)))))))
 
 ===================
 return with an assign-and-return chain
@@ -33,6 +35,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     (identifier)
@@ -40,9 +43,10 @@ class F {
       (function_declaration
         (identifier)
         (block
-          (identifier)
-          (operator)
-          (identifier))))))
+          (binary_expression
+            (identifier)
+            (operator)
+            (identifier)))))))
 
 ===================
 return with a bare subscript, no operator
@@ -103,6 +107,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     name: (identifier)
@@ -111,15 +116,18 @@ class F {
         name: (identifier)
         body: (block
           (ternary_expression
-            condition: (identifier)
-            condition: (operator)
-            condition: (operator)
-            condition: (integer)
+            condition: (binary_expression
+              (identifier)
+              (operator)
+              (unary_expression
+                (operator)
+                (integer)))
             consequence: (subscript_expression
               (identifier)
               index: (identifier))
-            alternative: (operator)
-            alternative: (integer)))))))
+            alternative: (unary_expression
+              (operator)
+              (integer))))))))
 
 ===================
 return with a parenthesized non-ternary expression
@@ -133,6 +141,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     (identifier)
@@ -140,9 +149,10 @@ class F {
       (function_declaration
         (identifier)
         (block
-          (identifier)
-          (operator)
-          (identifier))))))
+          (binary_expression
+            (identifier)
+            (operator)
+            (identifier)))))))
 
 ===================
 subscript_expression as the head of an assignment chain
@@ -156,6 +166,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     (identifier)
@@ -163,11 +174,12 @@ class F {
       (function_declaration
         (identifier)
         (block
-          (subscript_expression
-            (identifier)
-            (identifier))
-          (operator)
-          (identifier))))))
+          (binary_expression
+            (subscript_expression
+              (identifier)
+              (identifier))
+            (operator)
+            (identifier)))))))
 
 ===================
 postfix unary as the head of a comparison chain
@@ -181,6 +193,7 @@ class F {
 
 ---
 
+
 (module
   (class_declaration
     (identifier)
@@ -188,7 +201,10 @@ class F {
       (function_declaration
         (identifier)
         (block
-          (identifier)
-          (operator)
-          (operator)
-          (integer))))))
+          (binary_expression
+            (unary_expression
+              (identifier)
+              (operator))
+            (operator)
+            (integer)))))))
+

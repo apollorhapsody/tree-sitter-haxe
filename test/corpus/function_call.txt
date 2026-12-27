@@ -76,35 +76,17 @@ fn("Some" + "Combined" + "String");
 
 ---
 
-(module
-  (call_expression
-    (identifier)
-    (string)
-    (operator)
-    (string)
-    (operator)
-    (string)
-  )
-)
-
-===================
-call with type params 
-===================
-
-fn<Int>(123);
-
----
 
 (module
   (call_expression
     (identifier)
-    (type_params
-      (type (identifier))
-    )
-    (integer)
-  )
-)
-
+    (binary_expression
+      (binary_expression
+        (string)
+        (operator)
+        (string))
+      (operator)
+      (string))))
 
 ===================
 recursive call

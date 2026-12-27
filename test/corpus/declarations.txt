@@ -373,14 +373,16 @@ function foo(x:{z:int, y:float}){}
     (function_arg
       (identifier)
       (type
-        (pair (identifier) (type (identifier)))
-        (pair (identifier) (type (identifier)))
-      )
-    )
-    (block)
-  )
-)
-
+        (structure_type
+          (pair
+            (identifier)
+            (type
+              (identifier)))
+          (pair
+            (identifier)
+            (type
+              (identifier))))))
+    (block)))
 
 ===================
 class with runtime metadata
@@ -571,20 +573,26 @@ class Main {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-          (variable_declaration (identifier))
-          (variable_declaration (identifier))
-          (identifier) (operator) (integer)
-          (identifier) (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (variable_declaration
+            (identifier))
+          (variable_declaration
+            (identifier))
+          (binary_expression
+            (identifier)
+            (operator)
+            (integer))
+          (binary_expression
+            (identifier)
+            (operator)
+            (identifier)))))))
 
 ===================
 class function with this
@@ -599,24 +607,21 @@ class Main {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
       (variable_declaration
+        (identifier))
+      (function_declaration
         (identifier)
-      )
-      (function_declaration (identifier)
         (block
-          (member_expression (identifier))
-          (operator)
-          (integer)
-        )
-      )
-    )
-  )
-)
-
-
+          (binary_expression
+            (member_expression
+              (identifier))
+            (operator)
+            (integer)))))))
 
 ===================
 class variables
@@ -840,7 +845,7 @@ function f(cb:String->{}->Void):Void {}
     (block)))
 
 ===================
-var declaration with a struct-in-the-middle function type chain (known limitation, see $.function_type's comment in grammar.js)
+var declaration with a struct-in-the-middle function type chain
 ===================
 
 var f:String->{}->Void;
@@ -855,8 +860,11 @@ var f:String->{}->Void;
         (type
           (identifier))
         (type
-          (structure_type)))))
-  (ERROR))
+          (function_type
+            (type
+              (structure_type))
+            (type
+              (identifier))))))))
 
 ===================
 var declaration with type
@@ -931,6 +939,7 @@ var a = [for (i in 0...5) i];
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
@@ -938,12 +947,11 @@ var a = [for (i in 0...5) i];
     (array
       (comprehension_for
         (identifier)
-        (integer) (operator) (integer)
-        (identifier)
-      )
-    )
-  )
-)
+        (binary_expression
+          (integer)
+          (operator)
+          (integer))
+        (identifier)))))
 
 ===================
 var declaration array comprehension (while)
@@ -953,21 +961,18 @@ var a = [while (i < 1) i];
 
 ---
 
+
 (module
   (variable_declaration
     (identifier)
     (operator)
     (array
       (comprehension_while
-        (identifier)
-        (operator)
-        (integer)
-        (identifier)
-      )
-    )
-  )
-)
-
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer))
+        (identifier)))))
 
 ===================
 var declaration with function type with no inputs
@@ -1043,14 +1048,12 @@ var x:(arg:()->Int) -> Int;
     type: (type
       (function_type
         (identifier)
-        (type (function_type
-          (type built_in: (identifier))
-        ))
-        (type built_in: (identifier))
-      )
-    )
-  )
-)
+        (type
+          (function_type
+            return_type: (type
+              built_in: (identifier))))
+        return_type: (type
+          built_in: (identifier))))))
 
 ===================
 var declaration with function type with named input multiple nested function
