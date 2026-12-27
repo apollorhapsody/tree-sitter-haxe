@@ -39,21 +39,23 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (for_statement
             (identifier)
-            (integer) (operator) (integer)
-            (call_expression (identifier) (identifier))
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (integer)
+              (operator)
+              (integer))
+            (call_expression
+              (identifier)
+              (identifier))))))))
 
 ===================
 for with a key => value binding over a map
@@ -99,20 +101,24 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (while_statement
-            (identifier) (operator) (integer)
-            (block (identifier) (operator) (integer))
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer))
+            (block
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer)))))))))
 
 ===================
 while loop with a braceless body
@@ -126,20 +132,23 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (while_statement
-            (identifier) (operator) (integer)
-            (identifier) (operator) (integer)
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer))
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer))))))))
 
 ===================
 do-while loop
@@ -155,17 +164,22 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (do_while_statement
-            (block (identifier) (operator) (integer))
-            (identifier) (operator) (integer)
-          )
-        )
-      )
-    )
-  )
-)
+            (block
+              (binary_expression
+                (identifier)
+                (operator)
+                (integer)))
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer))))))))
+

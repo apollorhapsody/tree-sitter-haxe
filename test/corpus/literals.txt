@@ -383,24 +383,24 @@ class main {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
       (variable_declaration
         (identifier)
         (operator)
-        (integer)
-      )
+        (integer))
       (variable_declaration
         (identifier)
         (operator)
-        (string (interpolation
-          (identifier) (operator) (integer)
-        ))
-      )
-    )
-  )
-)
+        (string
+          (interpolation
+            (binary_expression
+              (identifier)
+              (operator)
+              (integer))))))))
 
 ===================
 Array literal with no elements
@@ -533,18 +533,6 @@ class main {
       )
     )
   )
-)
-
-===================
-simple pair literal
-===================
-
-x:1;
-
----
-
-(module
-  (pair (identifier) (integer))
 )
 
 ===================

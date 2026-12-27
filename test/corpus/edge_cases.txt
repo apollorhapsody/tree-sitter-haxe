@@ -30,19 +30,23 @@ function stuff(y:Array<String> = null) {
 
 ---
 
+
 (module
-  (function_declaration (identifier)
+  (function_declaration
+    (identifier)
     (function_arg
       (identifier)
-      (type (identifier)
-        (type_params (type (identifier)))
-      )
-      (null)
-    )
+      (type
+        (identifier)
+        (type_params
+          (type
+            (identifier))))
+      (null))
     (block
-      (identifier)
-      (operator)
-      (array (string) (string))
-    )
-  )
-)
+      (binary_expression
+        (identifier)
+        (operator)
+        (array
+          (string)
+          (string))))))
+

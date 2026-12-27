@@ -9,17 +9,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-          (identifier) (operator)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (identifier)
+            (operator)))))))
 
 ===================
 increment unop prefix
@@ -32,17 +33,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-          (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (operator)
+            (identifier)))))))
 
 ===================
 decrement_unop postfix
@@ -55,18 +57,18 @@ class main {
 }
 
 ---
-(module
-  (class_declaration (identifier)
-    (block
-      (function_declaration (identifier)
-        (block
-          (identifier) (operator)
-        )
-      )
-    )
-  )
-)
 
+
+(module
+  (class_declaration
+    (identifier)
+    (block
+      (function_declaration
+        (identifier)
+        (block
+          (unary_expression
+            (identifier)
+            (operator)))))))
 
 ===================
 decrement_unop prefix
@@ -79,17 +81,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-           (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (operator)
+            (identifier)))))))
 
 ===================
 logical not unop
@@ -102,17 +105,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-           (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (operator)
+            (identifier)))))))
 
 ===================
 negative unop
@@ -125,17 +129,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-           (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (operator)
+            (identifier)))))))
 
 ===================
 bitwise_negative_unop
@@ -148,17 +153,18 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
-           (operator) (identifier)
-        )
-      )
-    )
-  )
-)
+          (unary_expression
+            (operator)
+            (identifier)))))))
 
 ===================
 logical not unop as the head of a binary operator chain
@@ -171,20 +177,25 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (conditional_statement
-            (operator) (identifier) (operator) (identifier)
-            (block (call_expression (identifier)))
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (unary_expression
+                (operator)
+                (identifier))
+              (operator)
+              (identifier))
+            (block
+              (call_expression
+                (identifier)))))))))
 
 ===================
 logical not unop as the tail of a binary operator chain
@@ -197,20 +208,25 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (conditional_statement
-            (identifier) (operator) (operator) (identifier)
-            (block (call_expression (identifier)))
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (identifier)
+              (operator)
+              (unary_expression
+                (operator)
+                (identifier)))
+            (block
+              (call_expression
+                (identifier)))))))))
 
 ===================
 logical not unop as both the head and the tail of a binary operator chain
@@ -223,17 +239,25 @@ class main {
 }
 
 ---
+
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (conditional_statement
-            (operator) (identifier) (operator) (operator) (identifier)
-            (block (call_expression (identifier)))
-          )
-        )
-      )
-    )
-  )
-)
+            (binary_expression
+              (unary_expression
+                (operator)
+                (identifier))
+              (operator)
+              (unary_expression
+                (operator)
+                (identifier)))
+            (block
+              (call_expression
+                (identifier)))))))))
+

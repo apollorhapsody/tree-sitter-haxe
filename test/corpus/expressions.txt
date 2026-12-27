@@ -20,13 +20,15 @@ if (true) {
 
 ---
 
+
 (module
-  (conditional_statement (bool)
+  (conditional_statement
+    (bool)
     (block
-      (identifier) (operator) (integer)
-    )
-  )
-)
+      (binary_expression
+        (identifier)
+        (operator)
+        (integer)))))
 
 ===================
 conditional with else
@@ -40,18 +42,20 @@ if (true) {
 
 ---
 
+
 (module
   (conditional_statement
     (bool)
     (block
-      (identifier) (operator) (integer)
-    )
+      (binary_expression
+        (identifier)
+        (operator)
+        (integer)))
     (block
-      (identifier) (operator) (integer)
-    )
-  )
-)
-
+      (binary_expression
+        (identifier)
+        (operator)
+        (integer)))))
 
 ===================
 parenthesis
@@ -61,11 +65,12 @@ parenthesis
 
 ---
 
+
 (module
-  (integer)
-  (operator)
-  (integer)
-)
+  (binary_expression
+    (integer)
+    (operator)
+    (integer)))
 
 ===================
 subscript_expression
@@ -90,15 +95,14 @@ a[b + 1];
 
 ---
 
+
 (module
   (subscript_expression
     (identifier)
-    (identifier)
-    (operator)
-    (integer)
-  )
-)
-
+    (binary_expression
+      (identifier)
+      (operator)
+      (integer))))
 
 ===================
 unsafe cast

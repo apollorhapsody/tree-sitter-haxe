@@ -106,26 +106,28 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (variable_declaration
-            (identifier) (operator)
+            (identifier)
+            (operator)
             (array
               (comprehension_for
                 (identifier)
-                (integer) (operator) (integer)
-                (identifier) (operator) (integer)
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
+                (binary_expression
+                  (integer)
+                  (operator)
+                  (integer))
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (integer))))))))))
 
 ===================
 array comprehension over a while loop
@@ -139,25 +141,26 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (variable_declaration
-            (identifier) (operator)
+            (identifier)
+            (operator)
             (array
               (comprehension_while
-                (identifier) (operator) (integer)
-                (identifier) (operator)
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
+                (binary_expression
+                  (identifier)
+                  (operator)
+                  (integer))
+                (unary_expression
+                  (identifier)
+                  (operator))))))))))
 
 ===================
 array comprehension with a nested for and an if filter
@@ -171,30 +174,34 @@ class F {
 
 ---
 
+
 (module
-  (class_declaration (identifier)
+  (class_declaration
+    (identifier)
     (block
-      (function_declaration (identifier)
+      (function_declaration
+        (identifier)
         (block
           (variable_declaration
-            (identifier) (operator)
+            (identifier)
+            (operator)
             (array
               (comprehension_for
                 (identifier)
-                (integer) (operator) (integer)
+                (binary_expression
+                  (integer)
+                  (operator)
+                  (integer))
                 (comprehension_for
                   (identifier)
-                  (integer) (operator) (integer)
+                  (binary_expression
+                    (integer)
+                    (operator)
+                    (integer))
                   (comprehension_if
-                    (identifier) (operator) (identifier)
-                    (identifier)
-                  )
-                )
-              )
-            )
-          )
-        )
-      )
-    )
-  )
-)
+                    (binary_expression
+                      (identifier)
+                      (operator)
+                      (identifier))
+                    (identifier)))))))))))
+

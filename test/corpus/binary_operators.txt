@@ -5,11 +5,16 @@ add two integers (both literals)
 var x = 1 + 2;
 
 ---
+
+
 (module
-  (variable_declaration (identifier)
+  (variable_declaration
+    (identifier)
     (operator)
-    (integer) (operator) (integer))
-)
+    (binary_expression
+      (integer)
+      (operator)
+      (integer))))
 
 ===================
 add two strings (both literals)
@@ -18,12 +23,16 @@ add two strings (both literals)
 var x = "a" + "b";
 
 ---
-(module
-  (variable_declaration (identifier)
-    (operator)
-    (string) (operator) (string))
-)
 
+
+(module
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (string)
+      (operator)
+      (string))))
 
 ===================
 add three integers (all literals)
@@ -32,18 +41,19 @@ add three integers (all literals)
 var x = 1 + 2 + 3;
 
 ---
+
+
 (module
-  (variable_declaration (identifier)
+  (variable_declaration
+    (identifier)
     (operator)
-    (integer)
-    (operator)
-    (integer)
-    (operator)
-    (integer)
-  )
-)
-
-
+    (binary_expression
+      (binary_expression
+        (integer)
+        (operator)
+        (integer))
+      (operator)
+      (integer))))
 
 ===================
 add two integers, one is a variable
@@ -53,14 +63,20 @@ var y = 1;
 var x = 1 + y;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator) (integer))
-  (variable_declaration (identifier) (operator)
-    (integer) (operator) (identifier)
-  )
-)
-
-
+  (variable_declaration
+    (identifier)
+    (operator)
+    (integer))
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (integer)
+      (operator)
+      (identifier))))
 
 ===================
 less than comparison
@@ -69,11 +85,16 @@ less than comparison
 var x = a < b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 greater than comparison
@@ -82,11 +103,16 @@ greater than comparison
 var x = a > b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 less than or equal comparison
@@ -95,11 +121,16 @@ less than or equal comparison
 var x = a <= b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 greater than or equal comparison
@@ -108,11 +139,16 @@ greater than or equal comparison
 var x = a >= b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 equality comparison
@@ -121,11 +157,16 @@ equality comparison
 var x = a == b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 inequality comparison
@@ -134,11 +175,16 @@ inequality comparison
 var x = a != b;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 parenthesized sub-expression as a chain tail term
@@ -147,11 +193,16 @@ parenthesized sub-expression as a chain tail term
 var x = a + (b);
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier))))
 
 ===================
 parenthesized sub-expression as a chain head, with a following operator
@@ -160,11 +211,19 @@ parenthesized sub-expression as a chain head, with a following operator
 var x = (a + b) * c;
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier) (operator) (identifier)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (binary_expression
+        (identifier)
+        (operator)
+        (identifier))
+      (operator)
+      (identifier))))
 
 ===================
 range operator with a parenthesized operand
@@ -173,29 +232,42 @@ range operator with a parenthesized operand
 var x = 0...(10);
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (integer) (operator) (integer)
-  )
-)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (integer)
+      (operator)
+      (integer))))
 
 ===================
 less-than comparison does not get mistaken for a generic call's type params
 ===================
 
 var x = a < b;
-var y = Vector<Float>(x);
+var y = new Vector<Float>(x);
 
 ---
+
+
 (module
-  (variable_declaration (identifier) (operator)
-    (identifier) (operator) (identifier)
-  )
-  (variable_declaration (identifier) (operator)
+  (variable_declaration
+    (identifier)
+    (operator)
+    (binary_expression
+      (identifier)
+      (operator)
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (operator)
     (call_expression
-      (identifier)
-      (type_params (type (identifier)))
-      (identifier)
-    )
-  )
-)
+      (type_name)
+      (type_params
+        (type
+          (identifier)))
+      (identifier))))
+

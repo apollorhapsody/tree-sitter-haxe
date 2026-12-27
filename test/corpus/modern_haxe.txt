@@ -1,0 +1,253 @@
+===
+arrow functions
+===
+x.map(a -> a + 1);
+x.sort((a:Int, b) -> 0);
+---
+
+
+(module
+  (call_expression
+    (member_expression
+      (identifier)
+      (identifier))
+    (arrow_function
+      (identifier)
+      (binary_expression
+        (identifier)
+        (operator)
+        (integer))))
+  (call_expression
+    (member_expression
+      (identifier)
+      (identifier))
+    (arrow_function
+      (function_arg
+        (identifier)
+        (type
+          (identifier)))
+      (function_arg
+        (identifier))
+      (integer))))
+
+===
+return and assignment of if, switch and try
+===
+return switch x { case var y: y; }
+var z = try a() catch (e:Any) null;
+---
+
+(module
+  (switch_expression
+    (identifier)
+    (block
+      (case_statement
+        (identifier)
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (operator)
+    (try_statement
+      (call_expression
+        (identifier))
+      (catch_clause
+        (identifier)
+        (type
+          (identifier))
+        (null)))))
+
+===
+metadata on an expression
+===
+@:privateAccess (a).f = 1;
+---
+
+
+(module
+  (metadata
+    (identifier))
+  (binary_expression
+    (member_expression
+      (identifier)
+      (identifier))
+    (operator)
+    (integer)))
+
+===
+regex, exponent and trailing dot floats
+===
+a = ~/x+/g;
+b = 1e-12;
+c = 1.;
+for (i in 0...10) {}
+---
+
+
+(module
+  (binary_expression
+    (identifier)
+    (operator)
+    (regex))
+  (binary_expression
+    (identifier)
+    (operator)
+    (float))
+  (binary_expression
+    (identifier)
+    (operator)
+    (float))
+  (for_statement
+    (identifier)
+    (binary_expression
+      (integer)
+      (operator)
+      (integer))
+    (block)))
+
+===
+dollar in strings
+===
+a = '$';
+b = '$name ${x + 1}';
+---
+
+
+(module
+  (binary_expression
+    (identifier)
+    (operator)
+    (string))
+  (binary_expression
+    (identifier)
+    (operator)
+    (string
+      (interpolation
+        (identifier))
+      (interpolation
+        (binary_expression
+          (identifier)
+          (operator)
+          (integer))))))
+
+===
+abstract, enum and intersection
+===
+abstract A(Int) from Int to Int {}
+enum E { One; Two(x:Int); }
+typedef T = U & { var x:Int; }
+---
+
+(module
+  (abstract_declaration
+    (identifier)
+    (type
+      (identifier))
+    (type
+      (identifier))
+    (type
+      (identifier))
+    (block))
+  (enum_declaration
+    (identifier)
+    (block
+      (enum_constructor
+        (identifier))
+      (enum_constructor
+        (identifier)
+        (function_arg
+          (identifier)
+          (type
+            (identifier))))))
+  (typedef_declaration
+    (identifier)
+    (type
+      (intersection_type
+        (type
+          (identifier))
+        (type
+          (structure_type
+            (variable_declaration
+              (identifier)
+              (type
+                (identifier)))))))))
+
+===
+anonymous structure with class notation in a type position
+===
+var o:{ function f():String; var x:Int; };
+---
+
+(module
+  (variable_declaration
+    (identifier)
+    (type
+      (structure_type
+        (function_declaration
+          (identifier)
+          (type
+            (identifier)))
+        (variable_declaration
+          (identifier)
+          (type
+            (identifier)))))))
+
+===
+conditional compilation in conditions, types and class headers
+===
+#if (macro || sys)
+import sys.io.File;
+#end
+var b:#if js A #else B #end;
+class C #if x implements D #end {}
+---
+
+(module
+  (preprocessor_statement
+    (identifier)
+    (operator)
+    (identifier)
+    (import_statement
+      (package_name)
+      (package_name)
+      (type_name)))
+  (variable_declaration
+    (identifier)
+    (type
+      (preprocessor_statement
+        (identifier)
+        (type
+          (identifier))
+        (type
+          (identifier)))))
+  (class_declaration
+    (identifier)
+    (preprocessor_statement
+      (identifier)
+      (type_name))
+    (block)))
+
+===
+macro reification and macro class
+===
+return macro ${e};
+final t = macro class X {};
+---
+
+(module
+  (macro_identifier
+    (identifier))
+  (variable_declaration
+    (identifier)
+    (operator)
+    (class_declaration
+      (identifier)
+      (block))))
+
+===
+stray closing brace is an error, not a hang
+:error
+===
+}
+---
+
+
